@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quizzeria — Transforme tes cours en quiz</title>
+  <meta name="description" content="Quizzeria transforme un document de révision (texte, PDF, Word) en quiz : définitions, phrases à trous, dates, vrai ou faux, listes, ordre, association. Correction tolérante, explications et méthodes pour réviser efficacement. En français, anglais et vietnamien.">
+  <meta name="theme-color" content="#e4572e">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 60 L6 12 Q32 -2 58 12 Z' fill='%23f6c453'/><path d='M6 12 Q32 -2 58 12 L55 16 Q32 4 9 16 Z' fill='%23d98a3a'/><circle cx='22' cy='22' r='4.5' fill='%23e4572e'/><circle cx='43' cy='21' r='4' fill='%23e4572e'/><path d='M27 27 q0 -6 6 -6 q6 0 6 5.5 q0 3.5 -4 5 q-2 1 -2 4' fill='none' stroke='%233b2414' stroke-width='3.6' stroke-linecap='round'/><circle cx='33' cy='40' r='2.2' fill='%233b2414'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var r = {};
+      try { r = JSON.parse(localStorage.getItem('quizzeria.reglages')) || {}; } catch (e) {}
+      var h = document.documentElement;
+      h.dataset.theme = r.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
+      h.dataset.palette = r.palette || 'tomate';
+    })();
+  </script>
+</head>
+<body>
+  <a class="evitement" href="#contenu" data-t="evitement">Aller au contenu</a>
+
+  <header class="entete">
+    <a class="marque" href="#/" aria-label="Quizzeria">
+      <span class="marque-logo" aria-hidden="true"></span>
+      <span class="marque-nom">Quizz<b>eria</b></span>
+    </a>
+    <button class="btn-rond menu-mobile" id="btn-menu" data-t-title="menu" aria-label="Menu">☰</button>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#/" data-route="accueil"><span aria-hidden="true">🏠</span><span data-t="nav.accueil">Accueil</span></a>
+      <a href="#/creer" data-route="creer"><span aria-hidden="true">🍕</span><span data-t="nav.creer">Créer</span></a>
+      <a href="#/quiz" data-route="quiz"><span aria-hidden="true">📚</span><span data-t="nav.quiz">Mes quiz</span></a>
+      <a href="#/conseils" data-route="conseils"><span aria-hidden="true">💡</span><span data-t="nav.conseils">Conseils</span></a>
+    </nav>
+    <div class="outils">
+      <select id="choix-langue" class="choix-langue" data-t-title="langue" aria-label="Langue">
+        <option value="fr">FR</option><option value="en">EN</option><option value="vi">VI</option>
+      </select>
+      <div class="palette-zone">
+        <button class="btn-rond" id="btn-palette" data-t-title="palette" aria-haspopup="true" aria-expanded="false">🎨</button>
+        <div class="menu-palette carte" id="menu-palette" role="menu" hidden></div>
+      </div>
+      <button class="btn-rond" id="btn-theme" aria-label="Thème">🌙</button>
+      <a class="btn-compte" id="btn-compte" href="#/compte" data-route="compte"></a>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1"></main>
+
+  <footer class="pied"><span data-t="pied">Quizzeria</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="conseils.js"></script>
+  <script src="comptes.js"></script>
+  <script src="generateur.js"></script>
+  <script src="correction.js"></script>
+  <script src="extraction.js"></script>
+  <script src="ia.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
