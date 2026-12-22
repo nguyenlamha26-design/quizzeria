@@ -25,7 +25,7 @@
     for (let p = 1; p <= doc.numPages; p++) {
       const page = await doc.getPage(p);
       const contenu = await page.getTextContent();
-      let lignes = [], ligne = '', yPrec = null, hPrec = 0;
+      let lignes = [], ligne = '', yPrec = null, hPrec = 0, xFin = null;
       contenu.items.forEach((it) => {
         if (!('str' in it)) return;
         const y = it.transform[5];
@@ -36,6 +36,10 @@
           if (Math.abs(y - yPrec) > h * 1.9) lignes.push('');
           ligne = '';
         }
+        // Grand blanc horizontal : colonne de tableau, marquée par une tabulation.
+        const vide = !it.str.trim();
+        if (ligne && !vide && xFin !== null && it.transform[4] - xFin > h * 1.2) ligne = ligne.trimEnd() + '\t';
+        if (!vide) xFin = it.transform[4] + it.width;
         ligne += it.str;
         if (it.hasEOL) { lignes.push(ligne); ligne = ''; yPrec = null; }
         else yPrec = y;
@@ -83,7 +87,7 @@
   }
 
   // ------------------------------------------------------------- DOCX
-  async function lireDocx(fichier) {
+  async function lireDocx(fichier, options) {
     const xml = await lireDansZip(await fichier.arrayBuffer(), 'word/document.xml');
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -105,6 +109,7 @@
       const liste = p.getElementsByTagNameNS(W, 'numPr').length > 0;
       // Une cellule de tableau : on sépare par « : » pour garder « terme : définition ».
       const cellule = p.parentNode && p.parentNode.localName === 'tc';
+      if (cellule && options && options.sansTableaux) continue;
       if (!texte) { lignes.push(''); continue; }
       if (/^(heading|titre|title|berschrift|u)\s*\d*$/i.test(nomStyle) || /heading|titre|title/i.test(nomStyle)) lignes.push('', '# ' + texte);
       else if (liste) lignes.push('- ' + texte);
@@ -124,5 +129,23 @@
     throw new Error('format');
   }
 
-  QZ.extraction = { lireFichier, lirePdf, lireDocx };
+  // Tableaux d'un .docx : [{ titre, lignes: [[cellule, …], …] }]
+  async function lireTableauxDocx(fichier) {
+    const xml = await lireDansZip(await fichier.arrayBuffer(), 'word/document.xml');
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const texteDe = (n) => [...n.getElementsByTagNameNS(W, 't')].map((x) => x.textContent).join('').trim();
+    const enfants = (n, nom) => [...n.children].filter((c) => c.localName === nom);
+    return [...doc.getElementsByTagNameNS(W, 'tbl')].map((tbl) => {
+      let avant = tbl.previousElementSibling;
+      while (avant && avant.localName === 'p' && !texteDe(avant)) avant = avant.previousElementSibling;
+      const titre = avant && avant.localName === 'p' ? texteDe(avant).replace(/\s*:$/, '') : '';
+      return {
+        titre: titre.length <= 100 ? titre : '',
+        lignes: enfants(tbl, 'tr').map((tr) => enfants(tr, 'tc').map((tc) => enfants(tc, 'p').map(texteDe).join(' ').trim())),
+      };
+    });
+  }
+
+  QZ.extraction = { lireFichier, lirePdf, lireDocx, lireTableauxDocx, chargerPdfjs };
 })();

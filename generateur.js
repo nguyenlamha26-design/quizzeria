@@ -447,5 +447,21 @@
     return couper(propre(nettoyer(texte).split('\n').find((l) => l.trim()) || ''), 50);
   }
 
-  QZ.gen = { generer, detecterLangue, titreDe, melanger, nouvelId, MODELES, leurresDans };
+  // Mots les plus fréquents d'un texte (paires de syllabes en vietnamien).
+  function motsFrequents(texte, langue, n) {
+    const f = new Map();
+    const noter = (m) => { const k = m.toLowerCase(); f.set(k, (f.get(k) || 0) + 1); };
+    nettoyer(texte).split(/[^\p{L}\s'’-]+|\n/u).forEach((bout) => {
+      const mots = bout.split(/\s+/).map((m) => m.replace(/^(?:[ldnsmtcj]|qu)['’]/i, '').replace(/^['’-]+|['’-]+$/g, '')).filter(Boolean);
+      mots.forEach((m, i) => {
+        if (langue === 'vi') {
+          const s = mots[i + 1];
+          if (s && !VIDES.vi.has(m.toLowerCase()) && !VIDES.vi.has(s.toLowerCase())) noter(m + ' ' + s);
+        } else if (m.length >= 4 && !TOUS_VIDES.has(m.toLowerCase()) && !(langue === 'fr' && /(?:ait|aient|èrent)$/i.test(m))) noter(m);
+      });
+    });
+    return [...f].sort((a, b) => b[1] - a[1]).slice(0, n);
+  }
+
+  QZ.gen = { blocs, definitions, motsFrequents, generer, detecterLangue, titreDe, melanger, nouvelId, MODELES, leurresDans };
 })();

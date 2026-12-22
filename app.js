@@ -109,6 +109,7 @@
     conseils: vueConseils,
     compte: vueCompte,
     partage: vuePartage,
+    outils: (a) => { nettoyage = QZ.vueOutils(a, { main: main(), modale, toast, esc }) || null; },
   };
   let nettoyage = null;
   function router() {
@@ -1122,7 +1123,7 @@
       </div>`;
 
     $$('.puce').forEach((b) => b.onclick = () => { filtreConseil = b.dataset.c; vueConseils([]); });
-    if (ouvert) { const el = document.getElementById('conseil-' + ouvert); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); }
+    if (ouvert) { const el = document.getElementById(ouvert === 'outils' ? 'outils' : 'conseil-' + ouvert); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: ouvert === 'outils' ? 'start' : 'center' }), 50); }
 
     // Pomodoro
     let fin = 0, restant = 25 * 60000, phase = 'travail', cycles = 0, tic = null;
